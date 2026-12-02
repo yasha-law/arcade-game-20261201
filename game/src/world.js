@@ -1,6 +1,7 @@
-import {W,H,TUNE} from './config.js';
-import {rand,clamp,dist2} from './random.js';
-export function createWorld(random){const w={player:{x:480,y:350,vx:0,vy:0,tail:[],angle:0},asteroids:[],shards:[],particles:[],score:0,lives:3,wave:1,collected:0,mult:2,elapsed:0,phase:0,dash:0,cool:0,invuln:0,shake:0,over:false,notice:2.4,seed:random};for(let i=0;i<9;i++)w.player.tail.push({x:480-i*10,y:350});
+(function(){
+const {rand,clamp,dist2}=window.Comet.random;
+const {W,H,TUNE}=window.Comet.config;
+function createWorld(random){const w={player:{x:480,y:350,vx:0,vy:0,tail:[],angle:0},asteroids:[],shards:[],particles:[],score:0,lives:3,wave:1,collected:0,mult:2,elapsed:0,phase:0,dash:0,cool:0,invuln:0,shake:0,over:false,notice:2.4,seed:random};for(let i=0;i<9;i++)w.player.tail.push({x:480-i*10,y:350});
 const edge=()=>{let s=Math.floor(random()*4);return s===0?{x:rand(random,0,W),y:-25}:s===1?{x:W+25,y:rand(random,0,H)}:s===2?{x:rand(random,0,W),y:H+25}:{x:-25,y:rand(random,0,H)}};
 function asteroid(){const p=edge(),a=Math.atan2(H/2-p.y,W/2-p.x)+rand(random,-.65,.65),speed=(72+w.wave*7)*rand(random,.65,1.35);w.asteroids.push({...p,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:rand(random,19,34),rot:rand(random,0,6.28),spin:rand(random,-1,1),craters:Array.from({length:4},()=>({a:rand(random,0,6.28),r:rand(random,.12,.28)})),gold:false})}
 function shard(gold=false){let x=rand(random,70,W-70),y=rand(random,80,H-70);if(gold&&w.asteroids.length){const a=w.asteroids[Math.floor(random()*w.asteroids.length)];x=clamp(a.x+rand(random,-68,68),45,W-45);y=clamp(a.y+rand(random,-68,68),50,H-50)}w.shards.push({x,y,vx:rand(random,-24,24),vy:rand(random,-24,24),r:gold?11:8,gold,spin:rand(random,0,6.28),age:0})}
@@ -17,3 +18,6 @@ for(let i=w.shards.length-1;i>=0;i--){const s=w.shards[i];if(dist2(p,s)<(s.r+15)
 for(const a of w.asteroids){let headHit=false;if(w.invuln<=0&&dist2(p,a)<(a.r+10)**2){w.lives--;w.invuln=TUNE.invuln;w.shake=12;sever(Math.floor(p.tail.length/2));burst(p.x,p.y,'#ff687d',25);w.hit=true;headHit=true;if(w.lives<=0)w.over=true}if(!headHit){for(let i=0;i<p.tail.length;i++){if(dist2(p.tail[i],a)<(a.r+4)**2){sever(i);w.shake=4;break}}}if(w.over)break}
 for(const q of w.particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.97;q.vy*=.97;q.life-=dt}w.particles=w.particles.filter(q=>q.life>0);return null}
 return{w,step,burst,asteroid,shard};}
+
+window.Comet.world={createWorld};
+})();
